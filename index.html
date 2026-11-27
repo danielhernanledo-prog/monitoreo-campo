@@ -46,37 +46,6 @@
       user-select: text;
     }
 
-    /* Animación de resaltado suave para campos completados por IA */
-    @keyframes aiFieldHighlight {
-      0% {
-        background-color: #dcfce7;
-        border-color: #16a34a;
-        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
-      }
-      100% {
-        background-color: #f8fafc;
-        border-color: #cbd5e1;
-        box-shadow: none;
-      }
-    }
-
-    .ai-filled-flash {
-      animation: aiFieldHighlight 2.2s ease-out;
-    }
-
-    /* Animación de onda sonora durante grabación */
-    @keyframes soundWave {
-      0%, 100% { transform: scaleY(0.4); }
-      50% { transform: scaleY(1.2); }
-    }
-    .wave-bar {
-      animation: soundWave 0.9s ease-in-out infinite;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
-
     @media print {
       body * {
         visibility: hidden;
@@ -130,17 +99,16 @@
           <i class="fa-solid fa-shield-halved text-lg"></i>
         </button>
 
-        <button onclick="toggleConfigModal(true)" title="Configuración de IA y Sync"
-          class="relative bg-brand-700 hover:bg-brand-600 active:scale-95 text-white p-2.5 rounded-xl border border-brand-600 flex items-center justify-center transition">
+        <button onclick="toggleConfigModal(true)" title="Configuración de Sync"
+          class="bg-brand-700 hover:bg-brand-600 active:scale-95 text-white p-2.5 rounded-xl border border-brand-600 flex items-center justify-center transition">
           <i class="fa-solid fa-gear text-lg"></i>
-          <span id="badge-ai-ready" title="IA Lista" class="hidden absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-brand-800"></span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 max-w-md w-full mx-auto p-4 space-y-5 pb-24 overflow-y-auto">
+  <main class="flex-1 max-w-md w-full mx-auto p-4 space-y-6 pb-24 overflow-y-auto">
 
     <!-- ALERTA MENSAJE DE SISTEMA -->
     <div id="toast-message" class="hidden transition-all duration-300 p-4 rounded-xl text-sm font-semibold shadow-md flex items-center justify-between no-print">
@@ -172,108 +140,6 @@
           <span>Datos de la Recorrida</span>
         </h2>
         <span class="text-xs text-slate-400">* Requeridos</span>
-      </div>
-
-      <!-- PANEL DE CARGA INTELIGENTE CON IA (VOZ Y NOTA RÁPIDA) -->
-      <div id="ai-assistant-panel" class="bg-gradient-to-br from-brand-50 via-emerald-50/70 to-slate-50 border border-brand-200 rounded-2xl p-3.5 space-y-3 shadow-inner">
-        
-        <!-- Estado 1: Listo para dictar -->
-        <div id="ai-state-idle" class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-800 flex items-center space-x-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
-              <span>Carga Rápida con IA</span>
-            </span>
-            <label class="inline-flex items-center space-x-1.5 cursor-pointer text-[11px] font-semibold text-slate-600 select-none" title="Guarda el reporte automáticamente en tu historial apenas termina de procesar el audio">
-              <input type="checkbox" id="ai-auto-save" onchange="toggleAutoSaveSetting()" class="rounded accent-brand-600 w-3.5 h-3.5">
-              <span>Auto-guardar</span>
-            </label>
-          </div>
-
-          <button type="button" onclick="startVoiceRecording()"
-            class="w-full bg-gradient-to-r from-brand-700 to-brand-600 hover:from-brand-800 hover:to-brand-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md shadow-brand-600/20 flex items-center justify-center space-x-3 transition">
-            <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-microphone text-base"></i>
-            </span>
-            <div class="text-left leading-tight">
-              <div class="text-sm font-extrabold">Dictar Reporte con IA</div>
-              <div class="text-[11px] text-brand-100 font-normal">Hablá natural y completá la planilla sola</div>
-            </div>
-          </button>
-
-          <div class="flex items-center justify-between pt-0.5">
-            <button type="button" onclick="toggleQuickTextModal(true)"
-              class="text-xs font-semibold text-brand-800 hover:text-brand-900 flex items-center space-x-1.5 py-1 px-2 rounded-lg hover:bg-brand-100/70 transition">
-              <i class="fa-solid fa-keyboard text-brand-600"></i>
-              <span>Pegar / Escribir nota rápida para IA</span>
-            </button>
-            <button type="button" onclick="toggleAiExampleHint()"
-              class="text-[11px] text-slate-500 hover:text-slate-700 underline">
-              Ver ejemplo
-            </button>
-          </div>
-
-          <!-- Ejemplo colapsable -->
-          <div id="ai-example-hint" class="hidden bg-white/90 border border-brand-200 rounded-xl p-2.5 text-xs text-slate-600 italic leading-relaxed">
-            "Hoy en Chacra Quico, lote 4 de 55 hectáreas con soja de primera en R3. Vimos algo de isoca medidora y rama negra chica, sí requiere aplicación. Observaciones: entrar con herbicida antes del viernes."
-          </div>
-        </div>
-
-        <!-- Estado 2: Grabando audio -->
-        <div id="ai-state-recording" class="hidden space-y-3 py-1">
-          <div class="flex items-center justify-between bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
-            <div class="flex items-center space-x-2.5">
-              <span class="w-3 h-3 rounded-full bg-red-600 animate-ping"></span>
-              <span class="text-xs font-extrabold text-red-700 uppercase tracking-wide">Grabando audio...</span>
-            </div>
-            <div class="flex items-center space-x-2">
-              <div class="flex items-center space-x-1 h-4">
-                <span class="w-1 h-3 bg-red-500 rounded-full wave-bar"></span>
-                <span class="w-1 h-4 bg-red-500 rounded-full wave-bar"></span>
-                <span class="w-1 h-2.5 bg-red-500 rounded-full wave-bar"></span>
-                <span class="w-1 h-4 bg-red-500 rounded-full wave-bar"></span>
-                <span class="w-1 h-3 bg-red-500 rounded-full wave-bar"></span>
-              </div>
-              <span id="recording-timer" class="font-mono text-sm font-extrabold text-red-800">00:00</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="cancelVoiceRecording()"
-              class="col-span-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold py-3 rounded-xl text-xs flex items-center justify-center space-x-1 transition">
-              <i class="fa-solid fa-xmark"></i>
-              <span>Cancelar</span>
-            </button>
-            <button type="button" onclick="stopAndProcessVoice()"
-              class="col-span-2 bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-md text-xs flex items-center justify-center space-x-2 transition">
-              <i class="fa-solid fa-circle-stop text-sm"></i>
-              <span>Detener y Procesar con IA</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Estado 3: Procesando con Gemini -->
-        <div id="ai-state-processing" class="hidden py-3 px-2 text-center space-y-2">
-          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-100 text-brand-700">
-            <i class="fa-solid fa-spinner fa-spin text-xl"></i>
-          </div>
-          <div class="text-xs font-bold text-brand-900">Analizando reporte agronómico con Gemini IA...</div>
-          <div class="text-[11px] text-slate-500">Extrayendo campo, lote, cultivo, plagas, malezas y recomendaciones</div>
-        </div>
-
-        <!-- Resumen de última transcripción entendida -->
-        <div id="ai-transcription-box" class="hidden bg-white border border-emerald-200 rounded-xl p-2.5 text-xs space-y-1">
-          <div class="flex justify-between items-center">
-            <span class="font-bold text-emerald-800 flex items-center space-x-1">
-              <i class="fa-solid fa-check-circle text-emerald-600"></i>
-              <span>IA entendió:</span>
-            </span>
-            <button type="button" onclick="document.getElementById('ai-transcription-box').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <p id="ai-transcription-text" class="text-slate-600 italic leading-snug"></p>
-        </div>
       </div>
 
       <form id="report-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
@@ -338,7 +204,7 @@
           </div>
         </div>
 
-        <div id="aplicar-container" class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl transition">
+        <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
           <div class="flex flex-col">
             <span class="font-bold text-slate-800 text-sm">¿Requiere Aplicación?</span>
             <span class="text-xs text-slate-500">Marque si se recomienda pulverizar</span>
@@ -403,6 +269,26 @@
         </div>
       </div>
 
+      <!-- BARRA DE SELECCIÓN MÚLTIPLE Y REPORTES SELECCIONADOS -->
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 space-y-2 text-xs">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <label class="flex items-center space-x-2 cursor-pointer font-bold text-slate-700">
+            <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAllReports(this)" class="w-4 h-4 rounded accent-brand-600">
+            <span>Seleccionar Todos (<span id="selected-count-label">0</span>)</span>
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="exportSelectedToExcel()" class="bg-green-700 text-white font-bold px-3 py-1.5 rounded-lg hover:bg-green-800 flex items-center space-x-1 transition shadow-sm">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Excel Seleccionados</span>
+            </button>
+            <button onclick="previewSelectedPdf()" class="bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg hover:bg-red-700 flex items-center space-x-1 transition shadow-sm">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>PDF Seleccionados</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div id="reports-container" class="space-y-3">
         <!-- Renderizado vía JS -->
       </div>
@@ -410,48 +296,14 @@
 
   </main>
 
-  <!-- MODAL NOTA RÁPIDA DE TEXTO PARA IA (WHATSAPP / DICTADO POR TECLADO) -->
-  <div id="modal-quick-text" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-brand-800 text-white p-4 flex justify-between items-center">
-        <h3 class="font-bold text-base flex items-center space-x-2">
-          <i class="fa-solid fa-wand-magic-sparkles text-emerald-300"></i>
-          <span>Nota Rápida para IA</span>
-        </h3>
-        <button onclick="toggleQuickTextModal(false)" class="text-brand-200 hover:text-white">
-          <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4 text-slate-700 text-sm">
-        <p class="text-xs text-slate-500">
-          Pegá un mensaje de WhatsApp de recorrida o escribí/dictá con el teclado de tu celular. La IA extraerá todos los campos automáticamente.
-        </p>
-
-        <textarea id="quick-text-input" rows="4" placeholder="Ej: Recorrida Chacra Quico lote 2 (65 ha) soja de segunda en V4. Presencia de chinche y yuyo colorado. Aplicar urgente..."
-          class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-800 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none resize-none text-sm"></textarea>
-
-        <div class="flex justify-end space-x-2">
-          <button type="button" onclick="toggleQuickTextModal(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-slate-50 text-xs">
-            Cancelar
-          </button>
-          <button type="button" onclick="processQuickTextWithAI()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md flex items-center space-x-2 text-xs">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>Completar Formulario</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL DE VISTA PREVIA IMPRESIÓN / DESCARGA PDF Y EXCEL -->
   <div id="modal-print-preview" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       
       <div class="bg-slate-800 text-white p-4 flex justify-between items-center no-print">
         <h3 class="font-bold text-base flex items-center space-x-2">
           <i class="fa-solid fa-file-lines text-emerald-400"></i>
-          <span>Vista Previa de Reporte</span>
+          <span id="modal-title-text">Vista Previa de Reporte</span>
         </h3>
         <button onclick="togglePrintModal(false)" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark text-xl"></i>
@@ -468,7 +320,7 @@
         <button onclick="togglePrintModal(false)" class="px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-slate-200 text-xs">
           Cerrar
         </button>
-        <button onclick="exportSingleToExcel(currentReportForPdf?.id)" class="px-3.5 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold shadow-md flex items-center space-x-1.5 text-xs">
+        <button id="modal-btn-excel" onclick="exportCurrentPdfModalToExcel()" class="px-3.5 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold shadow-md flex items-center space-x-1.5 text-xs">
           <i class="fa-solid fa-file-excel"></i>
           <span>Hoja Excel</span>
         </button>
@@ -555,113 +407,37 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMACIÓN DE REEMPLAZO / ELIMINACIÓN (SIN USAR confirm() NATIVO) -->
-  <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-slate-800 text-white p-4 flex items-center space-x-2">
-        <i class="fa-solid fa-circle-question text-amber-400 text-lg"></i>
-        <h3 id="confirm-modal-title" class="font-bold text-base">Confirmar acción</h3>
-      </div>
-      <div class="p-5 space-y-4">
-        <p id="confirm-modal-message" class="text-sm text-slate-700 leading-relaxed"></p>
-        <div class="flex justify-end space-x-2">
-          <button type="button" onclick="resolveCustomConfirm(false)" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-slate-50 text-xs">
-            Cancelar
-          </button>
-          <button type="button" onclick="resolveCustomConfirm(true)" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-sm text-xs">
-            Confirmar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE CONFIGURACIÓN (GEMINI IA + GITHUB GIST) -->
+  <!-- MODAL DE CONFIGURACIÓN DE GITHUB GIST -->
   <div id="modal-config" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="bg-brand-800 text-white p-4 flex justify-between items-center shrink-0">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-brand-800 text-white p-4 flex justify-between items-center">
         <h3 class="font-bold text-lg flex items-center space-x-2">
-          <i class="fa-solid fa-sliders"></i>
-          <span>Configuración</span>
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Sincronización (GitHub Gist)</span>
         </h3>
         <button onclick="toggleConfigModal(false)" class="text-brand-200 hover:text-white">
           <i class="fa-solid fa-xmark text-xl"></i>
         </button>
       </div>
 
-      <div class="p-5 space-y-5 text-slate-700 text-sm overflow-y-auto">
-        
-        <!-- Aviso contextual si se abrió por falta de API Key -->
-        <div id="config-ai-notice" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs flex items-start space-x-2">
-          <i class="fa-solid fa-microphone-lines text-amber-600 mt-0.5"></i>
-          <span>Para usar el dictado por voz con IA, pegá abajo tu <strong>Google Gemini API Key</strong> (es gratuita y se guarda solo en tu celular/PC).</span>
+      <div class="p-5 space-y-4 text-slate-700 text-sm">
+        <p class="text-xs text-slate-500">
+          Configurá tus credenciales de GitHub para respaldar y sincronizar tus reportes en la nube entre todos tus dispositivos.
+        </p>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">GitHub Personal Access Token (PAT)</label>
+          <input type="password" id="config-token" placeholder="ghp_xxxxxxxxxxxx"
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
         </div>
 
-        <!-- SECCIÓN 1: INTELIGENCIA ARTIFICIAL (GEMINI) -->
-        <div class="space-y-3 bg-brand-50/60 border border-brand-200 rounded-xl p-3.5">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-brand-900 flex items-center space-x-1.5 text-sm">
-              <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
-              <span>Inteligencia Artificial (Dictado por Voz)</span>
-            </h4>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
-              class="text-[11px] font-bold text-brand-700 hover:text-brand-900 underline flex items-center space-x-1">
-              <span>Obtener Key gratis</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Conectá tu clave gratuita de Google AI Studio para dictar reportes hablando naturalmente. Tu clave queda guardada únicamente en este dispositivo.
-          </p>
-
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Google Gemini API Key</label>
-            <div class="relative">
-              <input type="password" id="config-gemini-key" placeholder="AIzaSy..."
-                class="w-full bg-white border border-slate-300 rounded-xl p-3 pr-10 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
-              <button type="button" onclick="toggleGeminiKeyVisibility()" title="Mostrar / Ocultar clave"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                <i id="gemini-eye-icon" class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo de IA</label>
-            <select id="config-gemini-model"
-              class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none text-xs font-medium">
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recomendado - Rápido y preciso)</option>
-              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Ultra ligero)</option>
-              <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternativo)</option>
-            </select>
-          </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Gist ID</label>
+          <input type="text" id="config-gist-id" placeholder="ej: 8f4a10c2b..."
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
         </div>
 
-        <!-- SECCIÓN 2: SINCRONIZACIÓN GITHUB GIST -->
-        <div class="space-y-3 border border-slate-200 rounded-xl p-3.5">
-          <h4 class="font-bold text-slate-800 flex items-center space-x-1.5 text-sm">
-            <i class="fa-solid fa-cloud-arrow-up text-slate-600"></i>
-            <span>Sincronización en la Nube (GitHub Gist)</span>
-          </h4>
-          <p class="text-xs text-slate-500">
-            Credenciales opcionales para respaldar y sincronizar tus reportes entre dispositivos.
-          </p>
-
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">GitHub Personal Access Token (PAT)</label>
-            <input type="password" id="config-token" placeholder="ghp_xxxxxxxxxxxx"
-              class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Gist ID</label>
-            <input type="text" id="config-gist-id" placeholder="ej: 8f4a10c2b..."
-              class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
-          </div>
-        </div>
-
-        <div class="pt-1 flex justify-end space-x-3 shrink-0">
+        <div class="pt-2 flex justify-end space-x-3">
           <button onclick="toggleConfigModal(false)" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-600 hover:bg-slate-50">
             Cancelar
           </button>
@@ -677,30 +453,36 @@
     const STORAGE_KEY = 'agri_reports_data';
     const CONFIG_KEY = 'agri_gist_config';
     const LAST_BACKUP_KEY = 'agri_last_backup_date';
-    const GEMINI_KEY_STORAGE = 'agri_gemini_key';
-    const GEMINI_MODEL_STORAGE = 'agri_gemini_model';
-    const AI_AUTOSAVE_STORAGE = 'agri_ai_autosave';
+
+    // Safe Storage Wrapper to prevent localStorage SecurityError in sandboxed iframe previews
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return window._memoryStorage?.[key] || null;
+        }
+      },
+      setItem(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {
+          if (!window._memoryStorage) window._memoryStorage = {};
+          window._memoryStorage[key] = value;
+        }
+      }
+    };
 
     let reports = [];
     let config = { token: '', gistId: '' };
-    let geminiKey = '';
-    let geminiModel = 'gemini-2.5-flash';
     let currentReportForPdf = null;
+    let currentPdfMode = 'single'; // 'single' o 'selected'
+    let selectedReportIds = new Set();
     let isSyncing = false;
-
-    // Variables para grabación de audio
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let recordingStream = null;
-    let recordingTimerInterval = null;
-    let recordingSeconds = 0;
-    let recordingCancelled = false;
-
-    // Promesa para modal de confirmación personalizado
-    let confirmResolver = null;
+    let editingReportId = null;
 
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('field-fecha').value = getTodayLocalISO();
+      document.getElementById('field-fecha').value = new Date().toISOString().split('T')[0];
       loadConfig();
       loadLocalReports();
       updateLastBackupLabel();
@@ -718,32 +500,8 @@
       }
     });
 
-    function getTodayLocalISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - (offset * 60 * 1000));
-      return local.toISOString().split('T')[0];
-    }
-
-    function showCustomConfirm(title, message) {
-      return new Promise((resolve) => {
-        confirmResolver = resolve;
-        document.getElementById('confirm-modal-title').innerText = title;
-        document.getElementById('confirm-modal-message').innerText = message;
-        document.getElementById('modal-confirm').classList.remove('hidden');
-      });
-    }
-
-    function resolveCustomConfirm(result) {
-      document.getElementById('modal-confirm').classList.add('hidden');
-      if (confirmResolver) {
-        confirmResolver(result);
-        confirmResolver = null;
-      }
-    }
-
     function loadLocalReports() {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = safeStorage.getItem(STORAGE_KEY);
       if (stored) {
         try {
           reports = JSON.parse(stored);
@@ -774,463 +532,30 @@
     }
 
     function saveLocalReports() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
       updateBadges();
     }
 
     function loadConfig() {
-      const stored = localStorage.getItem(CONFIG_KEY);
+      const stored = safeStorage.getItem(CONFIG_KEY);
       if (stored) {
-        try {
-          config = JSON.parse(stored);
-          document.getElementById('config-token').value = config.token || '';
-          document.getElementById('config-gist-id').value = config.gistId || '';
-        } catch (e) {}
+        config = JSON.parse(stored);
+        document.getElementById('config-token').value = config.token || '';
+        document.getElementById('config-gist-id').value = config.gistId || '';
       }
-
-      geminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-      geminiModel = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
-      document.getElementById('config-gemini-key').value = geminiKey;
-      document.getElementById('config-gemini-model').value = geminiModel;
-
-      const autoSave = localStorage.getItem(AI_AUTOSAVE_STORAGE) === 'true';
-      document.getElementById('ai-auto-save').checked = autoSave;
-
-      updateAiReadyBadge();
     }
 
     function saveConfig() {
       config.token = document.getElementById('config-token').value.trim();
       config.gistId = document.getElementById('config-gist-id').value.trim();
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-
-      geminiKey = document.getElementById('config-gemini-key').value.trim();
-      geminiModel = document.getElementById('config-gemini-model').value || 'gemini-2.5-flash';
-      localStorage.setItem(GEMINI_KEY_STORAGE, geminiKey);
-      localStorage.setItem(GEMINI_MODEL_STORAGE, geminiModel);
-
-      updateAiReadyBadge();
-      document.getElementById('config-ai-notice').classList.add('hidden');
+      safeStorage.setItem(CONFIG_KEY, JSON.stringify(config));
       toggleConfigModal(false);
       showToast("Configuración guardada", "success");
-
       if (navigator.onLine && config.token && config.gistId) {
         syncWithGist(false);
       }
     }
 
-    function updateAiReadyBadge() {
-      const badge = document.getElementById('badge-ai-ready');
-      if (geminiKey && geminiKey.length > 10) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function toggleGeminiKeyVisibility() {
-      const input = document.getElementById('config-gemini-key');
-      const icon = document.getElementById('gemini-eye-icon');
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash';
-      } else {
-        input.type = 'password';
-        icon.className = 'fa-solid fa-eye';
-      }
-    }
-
-    function toggleAutoSaveSetting() {
-      const isChecked = document.getElementById('ai-auto-save').checked;
-      localStorage.setItem(AI_AUTOSAVE_STORAGE, isChecked ? 'true' : 'false');
-    }
-
-    function toggleAiExampleHint() {
-      const hint = document.getElementById('ai-example-hint');
-      hint.classList.toggle('hidden');
-    }
-
-    // =========================================================================
-    // SISTEMA DE DICTADO POR VOZ Y PROCESAMIENTO INTELIGENTE CON GEMINI IA
-    // =========================================================================
-    function setAiPanelState(state) {
-      document.getElementById('ai-state-idle').classList.toggle('hidden', state !== 'idle');
-      document.getElementById('ai-state-recording').classList.toggle('hidden', state !== 'recording');
-      document.getElementById('ai-state-processing').classList.toggle('hidden', state !== 'processing');
-    }
-
-    function getSupportedAudioMimeType() {
-      const candidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/mp4',
-        'audio/ogg;codecs=opus',
-        'audio/ogg',
-        'audio/wav'
-      ];
-      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
-        for (const type of candidates) {
-          if (MediaRecorder.isTypeSupported(type)) return type;
-        }
-      }
-      return '';
-    }
-
-    async function startVoiceRecording() {
-      if (!geminiKey) {
-        document.getElementById('config-ai-notice').classList.remove('hidden');
-        toggleConfigModal(true);
-        setTimeout(() => document.getElementById('config-gemini-key').focus(), 200);
-        return;
-      }
-
-      if (!navigator.onLine) {
-        showToast("Necesitás conexión a internet para procesar el audio con IA.", "warning");
-        return;
-      }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("Tu navegador no soporta grabación de micrófono.", "error");
-        return;
-      }
-
-      try {
-        recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeType = getSupportedAudioMimeType();
-        const options = mimeType ? { mimeType } : {};
-
-        mediaRecorder = new MediaRecorder(recordingStream, options);
-        audioChunks = [];
-        recordingCancelled = false;
-
-        mediaRecorder.ondataavailable = (event) => {
-          if (event.data && event.data.size > 0) {
-            audioChunks.push(event.data);
-          }
-        };
-
-        mediaRecorder.onstop = async () => {
-          stopRecordingTracks();
-          clearInterval(recordingTimerInterval);
-
-          if (recordingCancelled) {
-            setAiPanelState('idle');
-            return;
-          }
-
-          if (audioChunks.length === 0) {
-            setAiPanelState('idle');
-            showToast("No se capturó audio. Intentá de nuevo.", "warning");
-            return;
-          }
-
-          const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';')[0];
-          const audioBlob = new Blob(audioChunks, { type: finalMime });
-
-          if (audioBlob.size < 800) {
-            setAiPanelState('idle');
-            showToast("El audio fue demasiado corto.", "warning");
-            return;
-          }
-
-          setAiPanelState('processing');
-          try {
-            const base64Audio = await blobToBase64(audioBlob);
-            await sendToGeminiAndPopulate({
-              audioBase64: base64Audio,
-              audioMimeType: finalMime
-            });
-          } catch (err) {
-            console.error(err);
-            showToast("Error al procesar audio: " + err.message, "error");
-          } finally {
-            setAiPanelState('idle');
-          }
-        };
-
-        mediaRecorder.start(250);
-        recordingSeconds = 0;
-        updateRecordingTimerDisplay();
-        setAiPanelState('recording');
-
-        recordingTimerInterval = setInterval(() => {
-          recordingSeconds++;
-          updateRecordingTimerDisplay();
-          // Límite de seguridad de 3 minutos
-          if (recordingSeconds >= 180) {
-            stopAndProcessVoice();
-          }
-        }, 1000);
-
-      } catch (err) {
-        stopRecordingTracks();
-        setAiPanelState('idle');
-        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-          showToast("Permiso de micrófono denegado. Habilitalo en el navegador.", "error");
-        } else {
-          showToast("No se pudo iniciar el micrófono: " + err.message, "error");
-        }
-      }
-    }
-
-    function stopAndProcessVoice() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        recordingCancelled = false;
-        mediaRecorder.stop();
-      }
-    }
-
-    function cancelVoiceRecording() {
-      recordingCancelled = true;
-      clearInterval(recordingTimerInterval);
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
-      } else {
-        stopRecordingTracks();
-        setAiPanelState('idle');
-      }
-      showToast("Grabación cancelada", "info");
-    }
-
-    function stopRecordingTracks() {
-      if (recordingStream) {
-        recordingStream.getTracks().forEach(track => track.stop());
-        recordingStream = null;
-      }
-    }
-
-    function updateRecordingTimerDisplay() {
-      const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
-      const secs = String(recordingSeconds % 60).padStart(2, '0');
-      document.getElementById('recording-timer').innerText = `${mins}:${secs}`;
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const dataUrl = reader.result;
-          const base64 = dataUrl.split(',')[1];
-          resolve(base64);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    function toggleQuickTextModal(show) {
-      const modal = document.getElementById('modal-quick-text');
-      if (show) {
-        if (!geminiKey) {
-          document.getElementById('config-ai-notice').classList.remove('hidden');
-          toggleConfigModal(true);
-          return;
-        }
-        modal.classList.remove('hidden');
-        setTimeout(() => document.getElementById('quick-text-input').focus(), 150);
-      } else {
-        modal.classList.add('hidden');
-      }
-    }
-
-    async function processQuickTextWithAI() {
-      const rawText = document.getElementById('quick-text-input').value.trim();
-      if (!rawText) {
-        showToast("Escribí o pegá un texto primero.", "warning");
-        return;
-      }
-
-      if (!navigator.onLine) {
-        showToast("Necesitás conexión a internet para procesar con IA.", "warning");
-        return;
-      }
-
-      toggleQuickTextModal(false);
-      setAiPanelState('processing');
-
-      try {
-        await sendToGeminiAndPopulate({ textInput: rawText });
-        document.getElementById('quick-text-input').value = '';
-      } catch (err) {
-        console.error(err);
-        showToast("Error con IA: " + err.message, "error");
-      } finally {
-        setAiPanelState('idle');
-      }
-    }
-
-    async function sendToGeminiAndPopulate({ audioBase64 = null, audioMimeType = null, textInput = null }) {
-      const todayISO = getTodayLocalISO();
-      const systemPrompt = `Eres un ingeniero agrónomo experto en monitoreo de cultivos extensivos en Argentina (pampa húmeda).
-Tu tarea es escuchar el audio (o leer la nota de campo) de una recorrida agrícola y extraer los datos estructurados para completar una planilla de monitoreo.
-
-Fecha actual de referencia: ${todayISO}.
-
-Reglas de extracción y normalización:
-1. "fecha": Formato YYYY-MM-DD. Si dice "hoy" o no menciona fecha, usa "${todayISO}". Si dice "ayer", calcula el día anterior a "${todayISO}".
-2. "campo": Nombre del establecimiento o campo (ej: "Chacra Quico", "La Esperanza"). Capitaliza correctamente. Si no se menciona, deja "".
-3. "lote": Número o nombre del lote (ej: "1", "4B", "Norte"). Si dice "lote cuatro", pon "4". Si no se menciona, deja "".
-4. "sup": Superficie en hectáreas como número en string (ej: "40", "55.5"). Si no se menciona, deja "".
-5. "cultivo": Normaliza a los términos agronómicos habituales si corresponde: "Maíz Tardío", "Maíz Temprano", "Soja 1ra", "Soja 2da", "Trigo", "Girasol", "Barbecho", "Verdeo", o el cultivo mencionado capitalizado.
-6. "estado": Estado fenológico o condición del lote (ej: "V4", "R3", "Emergencia", "Quemado verdeo", "Barbecho químico", "Floración").
-7. "plagas": Plagas detectadas y su presión si la menciona (ej: "Cogollero bajo", "Isoca medidora", "Chinche verde"). Si dice que no hay plagas, pon "Sin plagas" o "".
-8. "malezas": Malezas detectadas (ej: "Rama Negra, Yuyo Colorado", "Sorgo de Alepo"). Si dice limpio o sin malezas, pon "Sin malezas" o "".
-9. "aplicar": Booleano (true o false). Debe ser true si el usuario indica que requiere aplicación, pulverización, tratamiento, curar, aplicar herbicida/insecticida/fungicida. Debe ser false si dice que no hace falta aplicar o no lo requiere.
-10. "observaciones": Resumen claro y técnico de los comentarios adicionales, recomendaciones de productos, momentos de entrada o aclaraciones del lote.
-11. "transcripcion": Transcripción fiel y limpia en español de lo que dijo o escribió el usuario.
-
-Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
-
-      const parts = [{ text: systemPrompt }];
-
-      if (audioBase64 && audioMimeType) {
-        parts.push({
-          inline_data: {
-            mime_type: audioMimeType,
-            data: audioBase64
-          }
-        });
-      } else if (textInput) {
-        parts.push({
-          text: `Nota de recorrida de campo a estructurar:\n"${textInput}"`
-        });
-      }
-
-      const payload = {
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              fecha: { type: "STRING" },
-              campo: { type: "STRING" },
-              lote: { type: "STRING" },
-              sup: { type: "STRING" },
-              cultivo: { type: "STRING" },
-              estado: { type: "STRING" },
-              plagas: { type: "STRING" },
-              malezas: { type: "STRING" },
-              aplicar: { type: "BOOLEAN" },
-              observaciones: { type: "STRING" },
-              transcripcion: { type: "STRING" }
-            },
-            required: ["fecha", "campo", "lote", "sup", "cultivo", "estado", "plagas", "malezas", "aplicar", "observaciones", "transcripcion"]
-          }
-        }
-      };
-
-      const selectedModel = geminiModel || 'gemini-2.5-flash';
-      const fallbackModels = [selectedModel, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter((v, i, a) => a.indexOf(v) === i);
-
-      let responseData = null;
-      let lastError = null;
-
-      for (const modelToTry of fallbackModels) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelToTry}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!res.ok) {
-            const errBody = await res.json().catch(() => ({}));
-            const errMsg = errBody?.error?.message || `HTTP ${res.status}`;
-            // Si la API key es inválida, no reintentar otros modelos
-            if (res.status === 400 && errMsg.toLowerCase().includes('api key')) {
-              throw new Error("API Key de Gemini inválida. Revisala en Configuración.");
-            }
-            if (res.status === 403) {
-              throw new Error("Acceso denegado con esa API Key de Gemini.");
-            }
-            throw new Error(errMsg);
-          }
-
-          responseData = await res.json();
-          break;
-        } catch (err) {
-          lastError = err;
-          if (err.message.includes("API Key") || err.message.includes("Acceso denegado")) {
-            throw err;
-          }
-        }
-      }
-
-      if (!responseData) {
-        throw lastError || new Error("No se pudo conectar con Gemini.");
-      }
-
-      const rawTextResponse = responseData?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawTextResponse) {
-        throw new Error("La IA no devolvió datos legibles.");
-      }
-
-      let parsed;
-      try {
-        const cleanedJson = rawTextResponse.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        parsed = JSON.parse(cleanedJson);
-      } catch (e) {
-        throw new Error("Error al interpretar respuesta JSON de la IA.");
-      }
-
-      populateFormWithAiData(parsed);
-    }
-
-    function populateFormWithAiData(data) {
-      const fieldMap = [
-        { id: 'field-fecha', val: data.fecha && /^\d{4}-\d{2}-\d{2}$/.test(data.fecha) ? data.fecha : getTodayLocalISO() },
-        { id: 'field-campo', val: data.campo || '' },
-        { id: 'field-lote', val: data.lote || '' },
-        { id: 'field-sup', val: data.sup !== undefined && data.sup !== null ? String(data.sup).replace(',', '.') : '' },
-        { id: 'field-cultivo', val: data.cultivo || '' },
-        { id: 'field-estado', val: data.estado || '' },
-        { id: 'field-plagas', val: data.plagas || '' },
-        { id: 'field-malezas', val: data.malezas || '' },
-        { id: 'field-observaciones', val: data.observaciones || '' }
-      ];
-
-      fieldMap.forEach(({ id, val }) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.value = val;
-          if (val !== '') {
-            el.classList.remove('ai-filled-flash');
-            void el.offsetWidth; // Reiniciar animación CSS
-            el.classList.add('ai-filled-flash');
-          }
-        }
-      });
-
-      const aplicarCheckbox = document.getElementById('field-aplicar');
-      const aplicarBox = document.getElementById('aplicar-container');
-      aplicarCheckbox.checked = Boolean(data.aplicar);
-      aplicarBox.classList.remove('ai-filled-flash');
-      void aplicarBox.offsetWidth;
-      aplicarBox.classList.add('ai-filled-flash');
-
-      // Mostrar transcripción entendida
-      if (data.transcripcion) {
-        const box = document.getElementById('ai-transcription-box');
-        const txt = document.getElementById('ai-transcription-text');
-        txt.innerText = `"${data.transcripcion}"`;
-        box.classList.remove('hidden');
-      }
-
-      const isAutoSave = document.getElementById('ai-auto-save').checked;
-      if (isAutoSave && data.campo && data.lote && data.cultivo) {
-        showToast("Reporte completado y guardado automáticamente", "success");
-        document.getElementById('report-form').requestSubmit();
-      } else {
-        showToast("Formulario completado con IA. Revisá y guardá.", "success");
-      }
-    }
-
-    // =========================================================================
-    // FUNCIONES ORIGINALES DE GESTIÓN, HISTORIAL, PDF, EXCEL Y SYNC GIST
-    // =========================================================================
     function updateOnlineStatus() {
       const isOnline = navigator.onLine;
       const dot = document.getElementById('connection-status-dot');
@@ -1248,37 +573,121 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
     function handleFormSubmit(event) {
       event.preventDefault();
 
-      const newReport = {
-        id: 'rep_' + Date.now(),
-        fecha: document.getElementById('field-fecha').value,
-        campo: document.getElementById('field-campo').value.trim(),
-        lote: document.getElementById('field-lote').value.trim(),
-        sup: document.getElementById('field-sup').value.trim(),
-        cultivo: document.getElementById('field-cultivo').value.trim(),
-        estado: document.getElementById('field-estado').value.trim(),
-        plagas: document.getElementById('field-plagas').value.trim(),
-        malezas: document.getElementById('field-malezas').value.trim(),
-        aplicar: document.getElementById('field-aplicar').checked,
-        observaciones: document.getElementById('field-observaciones').value.trim(),
-        deleted: false,
-        pendingSync: true,
-        createdAt: new Date().toISOString()
-      };
+      const fecha = document.getElementById('field-fecha').value;
+      const campo = document.getElementById('field-campo').value.trim();
+      const lote = document.getElementById('field-lote').value.trim();
+      const sup = document.getElementById('field-sup').value.trim();
+      const cultivo = document.getElementById('field-cultivo').value.trim();
+      const estado = document.getElementById('field-estado').value.trim();
+      const plagas = document.getElementById('field-plagas').value.trim();
+      const malezas = document.getElementById('field-malezas').value.trim();
+      const aplicar = document.getElementById('field-aplicar').checked;
+      const observaciones = document.getElementById('field-observaciones').value.trim();
 
-      reports.unshift(newReport);
+      if (editingReportId) {
+        reports = reports.map(r => {
+          if (String(r.id) === String(editingReportId)) {
+            return {
+              ...r,
+              fecha,
+              campo,
+              lote,
+              sup,
+              cultivo,
+              estado,
+              plagas,
+              malezas,
+              aplicar,
+              observaciones,
+              pendingSync: true
+            };
+          }
+          return r;
+        });
+        showToast("Reporte actualizado correctamente", "success");
+        cancelEdit();
+      } else {
+        const newReport = {
+          id: 'rep_' + Date.now(),
+          fecha,
+          campo,
+          lote,
+          sup,
+          cultivo,
+          estado,
+          plagas,
+          malezas,
+          aplicar,
+          observaciones,
+          deleted: false,
+          pendingSync: true,
+          createdAt: new Date().toISOString()
+        };
+        reports.unshift(newReport);
+        showToast("Reporte guardado", "success");
+        document.getElementById('report-form').reset();
+        document.getElementById('field-fecha').value = new Date().toISOString().split('T')[0];
+      }
+
       saveLocalReports();
       renderReportsList();
-
-      document.getElementById('report-form').reset();
-      document.getElementById('field-fecha').value = getTodayLocalISO();
-      document.getElementById('ai-transcription-box').classList.add('hidden');
-
-      showToast("Reporte guardado", "success");
       switchTab('history');
 
       if (navigator.onLine && config.token && config.gistId) {
         syncWithGist(true);
       }
+    }
+
+    function editReport(id) {
+      const r = reports.find(item => String(item.id) === String(id));
+      if (!r) return;
+
+      editingReportId = r.id;
+      document.getElementById('field-fecha').value = r.fecha || '';
+      document.getElementById('field-campo').value = r.campo || '';
+      document.getElementById('field-lote').value = r.lote || '';
+      document.getElementById('field-sup').value = r.sup || '';
+      document.getElementById('field-cultivo').value = r.cultivo || '';
+      document.getElementById('field-estado').value = r.estado || '';
+      document.getElementById('field-plagas').value = r.plagas || '';
+      document.getElementById('field-malezas').value = r.malezas || '';
+      document.getElementById('field-aplicar').checked = !!r.aplicar;
+      document.getElementById('field-observaciones').value = r.observaciones || '';
+
+      const submitBtn = document.querySelector('#report-form button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-pen-to-square text-lg"></i><span>ACTUALIZAR REPORTE</span>';
+        submitBtn.className = "w-full bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold py-4 rounded-xl shadow-lg shadow-amber-600/30 flex items-center justify-center space-x-2 text-base transition";
+      }
+
+      let cancelBtn = document.getElementById('btn-cancel-edit');
+      if (!cancelBtn) {
+        cancelBtn = document.createElement('button');
+        cancelBtn.id = 'btn-cancel-edit';
+        cancelBtn.type = 'button';
+        cancelBtn.onclick = cancelEdit;
+        cancelBtn.className = "w-full mt-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-xl flex items-center justify-center space-x-2 text-sm transition";
+        cancelBtn.innerHTML = '<i class="fa-solid fa-xmark"></i><span>CANCELAR EDICIÓN</span>';
+        submitBtn.parentNode.appendChild(cancelBtn);
+      }
+
+      switchTab('form');
+      showToast("Editando reporte seleccionado", "warning");
+    }
+
+    function cancelEdit() {
+      editingReportId = null;
+      document.getElementById('report-form').reset();
+      document.getElementById('field-fecha').value = new Date().toISOString().split('T')[0];
+
+      const submitBtn = document.querySelector('#report-form button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk text-lg"></i><span>GUARDAR REPORTE LOCAL</span>';
+        submitBtn.className = "w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-4 rounded-xl shadow-lg shadow-brand-600/30 flex items-center justify-center space-x-2 text-base transition";
+      }
+
+      const cancelBtn = document.getElementById('btn-cancel-edit');
+      if (cancelBtn) cancelBtn.remove();
     }
 
     function renderReportsList() {
@@ -1292,29 +701,40 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
             <p class="font-medium">No hay reportes cargados.</p>
           </div>
         `;
+        updateSelectionUI();
         return;
       }
 
-      container.innerHTML = activeReports.map(r => `
+      container.innerHTML = activeReports.map(r => {
+        const rId = String(r.id);
+        const isChecked = selectedReportIds.has(rId) ? 'checked' : '';
+        return `
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3 relative overflow-hidden">
           
           <div class="absolute top-0 left-0 bottom-0 w-1.5 ${r.pendingSync ? 'bg-amber-500' : 'bg-emerald-500'}"></div>
 
           <div class="flex justify-between items-start pl-2 gap-2">
-            <div>
-              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">${formatDate(r.fecha)}</span>
-              <h3 class="font-bold text-slate-800 text-lg leading-tight">${escapeHtml(r.campo)} - Lote ${escapeHtml(r.lote)}</h3>
+            <div class="flex items-start space-x-2.5">
+              <input type="checkbox" value="${escapeHtml(rId)}" ${isChecked} onchange="handleReportSelectionChange()" class="report-select-checkbox mt-1 w-4 h-4 rounded accent-brand-600 shrink-0 cursor-pointer">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">${formatDate(r.fecha)}</span>
+                <h3 class="font-bold text-slate-800 text-lg leading-tight">${escapeHtml(r.campo)} - Lote ${escapeHtml(r.lote)}</h3>
+              </div>
             </div>
             <div class="flex items-center space-x-1 shrink-0">
-              <button type="button" onclick="exportSingleToExcel('${escapeHtml(String(r.id))}')" title="Descargar en formato Excel (.xlsx)" class="text-green-700 hover:text-green-800 bg-green-50 hover:bg-green-100 p-2 rounded-lg border border-green-200 transition flex items-center space-x-1 text-xs font-bold">
+              <button type="button" onclick="editReport('${escapeHtml(rId)}')" title="Editar reporte" class="text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg border border-blue-200 transition flex items-center space-x-1 text-xs font-bold">
+                <i class="fa-solid fa-pen text-sm"></i>
+                <span>EDIT</span>
+              </button>
+              <button type="button" onclick="exportSingleToExcel('${escapeHtml(rId)}')" title="Descargar en formato Excel (.xlsx)" class="text-green-700 hover:text-green-800 bg-green-50 hover:bg-green-100 p-2 rounded-lg border border-green-200 transition flex items-center space-x-1 text-xs font-bold">
                 <i class="fa-solid fa-file-excel text-sm"></i>
                 <span>XLS</span>
               </button>
-              <button type="button" onclick="printSingleReport('${escapeHtml(String(r.id))}')" title="Vista Previa / PDF / Imprimir" class="text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg border border-red-200 transition flex items-center space-x-1 text-xs font-bold">
+              <button type="button" onclick="printSingleReport('${escapeHtml(rId)}')" title="Vista Previa / PDF / Imprimir" class="text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg border border-red-200 transition flex items-center space-x-1 text-xs font-bold">
                 <i class="fa-solid fa-file-pdf text-sm"></i>
                 <span>PDF</span>
               </button>
-              <button type="button" onclick="deleteReport('${escapeHtml(String(r.id))}')" title="Eliminar" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition">
+              <button type="button" onclick="deleteReport('${escapeHtml(rId)}')" title="Eliminar" class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -1342,14 +762,210 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
           ` : ''}
 
         </div>
-      `).join('');
+      `;
+      }).join('');
+      updateSelectionUI();
+    }
+
+    // ==========================================
+    // SELECCIÓN MÚLTIPLE DE ÓRDENES / REPORTES
+    // ==========================================
+    function toggleSelectAllReports(masterCheckbox) {
+      const activeReports = reports.filter(r => !r.deleted);
+      if (masterCheckbox.checked) {
+        activeReports.forEach(r => selectedReportIds.add(String(r.id)));
+      } else {
+        selectedReportIds.clear();
+      }
+      renderReportsList();
+    }
+
+    function handleReportSelectionChange() {
+      selectedReportIds.clear();
+      const checkboxes = document.querySelectorAll('.report-select-checkbox');
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          selectedReportIds.add(cb.value);
+        }
+      });
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      const activeReports = reports.filter(r => !r.deleted);
+      const countLabel = document.getElementById('selected-count-label');
+      const selectAllCb = document.getElementById('select-all-checkbox');
+      
+      if (countLabel) countLabel.innerText = selectedReportIds.size;
+      
+      if (selectAllCb && activeReports.length > 0) {
+        selectAllCb.checked = (selectedReportIds.size === activeReports.length);
+        selectAllCb.indeterminate = (selectedReportIds.size > 0 && selectedReportIds.size < activeReports.length);
+      }
+    }
+
+    function getSelectedReportsList() {
+      return reports.filter(r => r && !r.deleted && selectedReportIds.has(String(r.id)));
+    }
+
+    function previewSelectedPdf() {
+      const selReports = getSelectedReportsList();
+      if (selReports.length === 0) {
+        return showToast("Seleccioná al menos un reporte para generar el PDF consolidado", "warning");
+      }
+
+      currentPdfMode = 'selected';
+      currentReportForPdf = selReports;
+      
+      document.getElementById('modal-title-text').innerText = `Reporte Consolidado (${selReports.length} lotes)`;
+
+      const area = document.getElementById('printable-area');
+      
+      // Construir vista HTML tipo Planilla Maestra para la selección
+      let totalSup = 0;
+      let totalAplicarSup = 0;
+      let countAplicar = 0;
+
+      const rowsHtml = selReports.map((r, idx) => {
+        const sup = parseFloat(String(r.sup || '0').replace(',', '.')) || 0;
+        totalSup += sup;
+        if (r.aplicar) {
+          totalAplicarSup += sup;
+          countAplicar++;
+        }
+        return `
+          <tr style="background-color: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'}; font-size: 10px;">
+            <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${idx + 1}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center;">${formatDate(r.fecha)}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(r.campo)}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${escapeHtml(r.lote)}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; text-align: right;">${r.sup ? r.sup + ' ha' : '-'}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1;">${escapeHtml(r.cultivo)}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1;">${escapeHtml(r.estado || '-')}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1;">${escapeHtml(r.plagas || '-')}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1;">${escapeHtml(r.malezas || '-')}</td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; color: ${r.aplicar ? '#dc2626' : '#166534'}; font-weight: bold; text-align: center;">
+              ${r.aplicar ? 'SÍ' : 'NO'}
+            </td>
+            <td style="padding: 5px; border: 1px solid #cbd5e1; font-style: italic;">${escapeHtml(r.observaciones || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      area.innerHTML = `
+        <div style="font-family: Arial, sans-serif; color: #1e293b;">
+          <div style="border-bottom: 3px solid #166534; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h1 style="margin: 0; color: #166534; font-size: 18px; font-weight: bold;">REPORTE CONSOLIDADO DE MONITOREO</h1>
+              <p style="margin: 3px 0 0 0; color: #64748b; font-size: 11px;">Selección de Lotes y Órdenes de Campo</p>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #334155;">
+              <strong>Fecha Emisión:</strong> ${new Date().toLocaleDateString('es-AR')}
+            </div>
+          </div>
+
+          <!-- RESUMEN / KPI CARDS -->
+          <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <div style="flex: 1; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; text-align: center;">
+              <div style="font-size: 9px; font-weight: bold; color: #475569;">LOTES SELECCIONADOS</div>
+              <div style="font-size: 14px; font-weight: bold; color: #0f172a;">${selReports.length}</div>
+            </div>
+            <div style="flex: 1; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; text-align: center;">
+              <div style="font-size: 9px; font-weight: bold; color: #475569;">SUPERFICIE TOTAL</div>
+              <div style="font-size: 14px; font-weight: bold; color: #166534;">${totalSup.toFixed(1)} ha</div>
+            </div>
+            <div style="flex: 1; background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 6px; text-align: center;">
+              <div style="font-size: 9px; font-weight: bold; color: #991b1b;">SUP. A APLICAR</div>
+              <div style="font-size: 14px; font-weight: bold; color: #b91c1c;">${totalAplicarSup.toFixed(1)} ha (${countAplicar} lotes)</div>
+            </div>
+          </div>
+
+          <!-- TABLA CONSOLIDADA -->
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+            <thead>
+              <tr style="background-color: #166534; color: white; font-size: 10px;">
+                <th style="padding: 6px; border: 1px solid #14532d;">N°</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Fecha</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Campo</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Lote</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Sup (ha)</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Cultivo</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Estado</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Plagas</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Malezas</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Aplicar</th>
+                <th style="padding: 6px; border: 1px solid #14532d;">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+            <tfoot>
+              <tr style="background-color: #dcfce7; font-weight: bold; font-size: 10px; color: #14532d;">
+                <td colspan="4" style="padding: 6px; border: 1px solid #166534; text-align: right;">TOTAL SUPERFICIE:</td>
+                <td style="padding: 6px; border: 1px solid #166534; text-align: right;">${totalSup.toFixed(1)} ha</td>
+                <td colspan="6" style="padding: 6px; border: 1px solid #166534;"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8;">
+            <span>Monitoreo Agrícola - Reportes Seleccionados</span>
+            <span>Página 1 de 1</span>
+          </div>
+        </div>
+      `;
+
+      togglePrintModal(true);
+    }
+
+    function exportSelectedToExcel() {
+      const selReports = getSelectedReportsList();
+      if (selReports.length === 0) {
+        return showToast("Seleccioná al menos un reporte para exportar a Excel", "warning");
+      }
+
+      if (typeof XLSX === 'undefined') {
+        return showToast("Librería Excel no disponible (revisá conexión)", "error");
+      }
+
+      const wb = XLSX.utils.book_new(); wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
+      const fechaHoy = new Date().toLocaleDateString('es-AR');
+      const ws = buildProfessionalTabularSheet(
+        selReports,
+        "REPORTE CONSOLIDADO DE LOTES SELECCIONADOS",
+        `Planilla de Monitoreo Agrícola (Selección personalizada)  |  Emitido el ${fechaHoy}`
+      );
+
+      XLSX.utils.book_append_sheet(wb, ws, "Lotes Seleccionados");
+
+      const filename = `Planilla_Seleccion_${new Date().toISOString().split('T')[0]}.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showToast(`Excel descargado con ${selReports.length} reportes`, "success");
+    }
+
+    function exportCurrentPdfModalToExcel() {
+      if (currentPdfMode === 'selected') {
+        exportSelectedToExcel();
+      } else if (currentPdfMode === 'single' && currentReportForPdf) {
+        if (!Array.isArray(currentReportForPdf)) {
+          exportSingleToExcel(currentReportForPdf.id);
+        } else {
+          exportSelectedToExcel();
+        }
+      } else {
+        exportAllToExcel();
+      }
     }
 
     function printSingleReport(id) {
       const r = reports.find(item => String(item.id) === String(id));
       if (!r) return;
 
+      currentPdfMode = 'single';
       currentReportForPdf = r;
+      document.getElementById('modal-title-text').innerText = `Reporte Individual - ${r.campo} (Lote ${r.lote})`;
+      
       const area = document.getElementById('printable-area');
       area.innerHTML = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b;">
@@ -1424,16 +1040,21 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
     }
 
     function downloadPdfDirect() {
-      if (!currentReportForPdf) return;
       const element = document.getElementById('printable-area');
-      const filename = `Reporte_${currentReportForPdf.campo.replace(/\s+/g, '_')}_Lote${currentReportForPdf.lote}_${currentReportForPdf.fecha}.pdf`;
+      let filename = 'Reporte_Monitoreo_Agricola.pdf';
+      
+      if (currentPdfMode === 'single' && currentReportForPdf && !Array.isArray(currentReportForPdf)) {
+        filename = `Reporte_${currentReportForPdf.campo.replace(/\s+/g, '_')}_Lote${currentReportForPdf.lote}_${currentReportForPdf.fecha}.pdf`;
+      } else if (currentPdfMode === 'selected') {
+        filename = `Reporte_Consolidado_Seleccion_${new Date().toISOString().split('T')[0]}.pdf`;
+      }
       
       const opt = {
         margin:       10,
         filename:     filename,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2 },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
 
       html2pdf().set(opt).from(element).save();
@@ -1575,11 +1196,33 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       const startDataRow = 8;
       const endDataRow = startDataRow + activeReports.length - 1;
 
+      // Pre-calcular valores exactos en JavaScript para que los visores sin recalculo (mobile, Google Sheets, Vista Previa) muestren los totales al instante junto con la formula
+      let calcTotalLotes = activeReports.length;
+      let calcTotalSup = 0;
+      let calcAplicarSup = 0;
+      let calcAplicarLotes = 0;
+
+      const parsedSupValues = activeReports.map(r => {
+        if (r.sup === "" || r.sup === null || r.sup === undefined) return null;
+        const cleanStr = String(r.sup).trim().replace(',', '.');
+        const num = parseFloat(cleanStr);
+        return !isNaN(num) ? num : null;
+      });
+
+      activeReports.forEach((r, idx) => {
+        const val = parsedSupValues[idx] || 0;
+        calcTotalSup += val;
+        if (r.aplicar) {
+          calcAplicarSup += val;
+          calcAplicarLotes++;
+        }
+      });
+
       const kpiCards = [
-        { colStart: 0, colEnd: 1, label: "LOTES RELEVADOS", formula: `COUNTA(B${startDataRow}:B${endDataRow})`, isAlert: false, fmt: "#,##0" },
-        { colStart: 2, colEnd: 3, label: "SUPERFICIE TOTAL (HA)", formula: `SUM(E${startDataRow}:E${endDataRow})`, isAlert: false, fmt: "#,##0.0" },
-        { colStart: 4, colEnd: 5, label: "SUPERFICIE A APLICAR (HA)", formula: `SUMIF(J${startDataRow}:J${endDataRow},"SÍ",E${startDataRow}:E${endDataRow})`, isAlert: true, fmt: "#,##0.0" },
-        { colStart: 6, colEnd: 7, label: "LOTES CON APLICACIÓN", formula: `COUNTIF(J${startDataRow}:J${endDataRow},"SÍ")`, isAlert: true, fmt: "#,##0" }
+        { colStart: 0, colEnd: 1, label: "LOTES RELEVADOS", formula: `COUNTA(B${startDataRow}:B${endDataRow})`, cachedVal: calcTotalLotes, isAlert: false, fmt: "#,##0" },
+        { colStart: 2, colEnd: 3, label: "SUPERFICIE TOTAL (HA)", formula: `SUM(E${startDataRow}:E${endDataRow})`, cachedVal: calcTotalSup, isAlert: false, fmt: "#,##0.0" },
+        { colStart: 4, colEnd: 5, label: "SUPERFICIE A APLICAR (HA)", formula: `SUMIF(J${startDataRow}:J${endDataRow},"SÍ",E${startDataRow}:E${endDataRow})`, cachedVal: calcAplicarSup, isAlert: true, fmt: "#,##0.0" },
+        { colStart: 6, colEnd: 7, label: "LOTES CON APLICACIÓN", formula: `COUNTIF(J${startDataRow}:J${endDataRow},"SÍ")`, cachedVal: calcAplicarLotes, isAlert: true, fmt: "#,##0" }
       ];
 
       const kpiMerges = [];
@@ -1590,7 +1233,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         ws[`${endCol}4`] = { v: "", t: "s", s: EXCEL_STYLES.kpiLabel };
 
         const valStyle = { ...(kpi.isAlert ? EXCEL_STYLES.kpiValueAlert : EXCEL_STYLES.kpiValue), numFmt: kpi.fmt };
-        ws[`${startCol}5`] = { f: kpi.formula, t: "n", s: valStyle };
+        ws[`${startCol}5`] = { f: kpi.formula, v: kpi.cachedVal, t: "n", s: valStyle };
         ws[`${endCol}5`] = { v: "", t: "s", s: valStyle };
 
         kpiMerges.push({ s: { r: 3, c: kpi.colStart }, e: { r: 3, c: kpi.colEnd } });
@@ -1629,7 +1272,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       activeReports.forEach((r, idx) => {
         const excelRowIdx = 7 + idx;
         const isEven = idx % 2 === 1;
-        const supVal = r.sup !== "" && r.sup !== null && !isNaN(parseFloat(r.sup)) ? parseFloat(r.sup) : null;
+        const supVal = parsedSupValues[idx];
 
         const rowCells = [
           { v: idx + 1, t: "n", s: getDataCellStyle(isEven, "center", false, null, "0") },
@@ -1663,7 +1306,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         if (c === 3) {
           ws[ref] = { v: "TOTAL HA:", t: "s", s: EXCEL_STYLES.totalRowLabel };
         } else if (c === 4) {
-          ws[ref] = { f: `SUM(E${startDataRow}:E${endDataRow})`, t: "n", s: EXCEL_STYLES.totalRowValue };
+          ws[ref] = { f: `SUM(E${startDataRow}:E${endDataRow})`, v: calcTotalSup, t: "n", s: EXCEL_STYLES.totalRowValue };
         } else {
           ws[ref] = { v: "", t: "s", s: EXCEL_STYLES.totalRowEmpty };
         }
@@ -1704,7 +1347,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         return showToast("Librería Excel no disponible (revisá conexión)", "error");
       }
 
-      const wb = XLSX.utils.book_new();
+      const wb = XLSX.utils.book_new(); wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
       const fechaHoy = new Date().toLocaleDateString('es-AR');
       const ws = buildProfessionalTabularSheet(
         reports,
@@ -1714,7 +1357,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
 
       XLSX.utils.book_append_sheet(wb, ws, "Monitoreo de Lotes");
 
-      const filename = `Planilla_Monitoreo_Campo_${getTodayLocalISO()}.xlsx`;
+      const filename = `Planilla_Monitoreo_Campo_${new Date().toISOString().split('T')[0]}.xlsx`;
       XLSX.writeFile(wb, filename);
       showToast("Planilla Excel profesional descargada", "success");
     }
@@ -1728,7 +1371,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         return showToast("Librería Excel no disponible (revisá conexión)", "error");
       }
 
-      const wb = XLSX.utils.book_new();
+      const wb = XLSX.utils.book_new(); wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
       const ws = buildProfessionalTabularSheet(
         [r],
         `REPORTE DE MONITOREO AGRÍCOLA - ${r.campo.toUpperCase()} (LOTE ${r.lote})`,
@@ -1752,21 +1395,21 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       const activeReports = reports.filter(r => !r.deleted);
       const backupPayload = {
         app: "Monitoreo Agrícola - Reportes de Campo",
-        version: "2.4",
+        version: "2.3",
         exportedAt: new Date().toISOString(),
         totalReports: activeReports.length,
         reports: reports
       };
 
       const now = new Date();
-      const dateStamp = getTodayLocalISO();
+      const dateStamp = now.toISOString().split('T')[0];
       const timeStamp = now.toTimeString().slice(0, 5).replace(':', '-');
       const fileName = `Backup_MonitoreoCampo_${dateStamp}_${timeStamp}.json`;
 
       downloadFile(JSON.stringify(backupPayload, null, 2), fileName, 'application/json');
 
       const formattedNow = `${now.toLocaleDateString('es-AR')} ${now.toTimeString().slice(0, 5)}`;
-      localStorage.setItem(LAST_BACKUP_KEY, formattedNow);
+      safeStorage.setItem(LAST_BACKUP_KEY, formattedNow);
       updateLastBackupLabel();
       showToast("Copia de seguridad descargada", "success");
     }
@@ -1776,7 +1419,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = async function(e) {
+      reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           const incomingReports = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.reports) ? parsed.reports : null);
@@ -1788,11 +1431,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
           const mode = document.querySelector('input[name="restore-mode"]:checked')?.value || 'merge';
 
           if (mode === 'replace') {
-            const confirmed = await showCustomConfirm(
-              "Reemplazar todos los reportes",
-              `Se reemplazarán los reportes actuales por los ${incomingReports.length} reportes del respaldo. ¿Deseás continuar?`
-            );
-            if (!confirmed) {
+            if (!confirm(`Se reemplazarán los reportes actuales por los ${incomingReports.length} reportes del respaldo. ¿Continuar?`)) {
               event.target.value = '';
               return;
             }
@@ -1842,7 +1481,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
     }
 
     function updateLastBackupLabel() {
-      const last = localStorage.getItem(LAST_BACKUP_KEY);
+      const last = safeStorage.getItem(LAST_BACKUP_KEY);
       const label = document.getElementById('last-backup-label');
       if (label && last) {
         label.innerText = last;
@@ -1867,13 +1506,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
 
     async function deleteReport(id) {
       const targetId = String(id);
-      const confirmed = await showCustomConfirm(
-        "Eliminar reporte",
-        "¿Estás seguro de eliminar este reporte del historial?"
-      );
-      if (!confirmed) return;
+      if (!confirm("¿Estás seguro de eliminar este reporte?")) return;
 
-      // Borrado lógico: marcar como deleted = true
       reports = reports.map(r => {
         if (String(r.id) === targetId) {
           return { ...r, deleted: true, pendingSync: true };
@@ -1881,11 +1515,11 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         return r;
       });
 
+      selectedReportIds.delete(targetId);
       saveLocalReports();
       renderReportsList();
       showToast("Reporte eliminado", "info");
 
-      // Sincronizar con GitHub Gist de inmediato para que viaje el estado deleted: true
       if (navigator.onLine && config.token && config.gistId) {
         await syncWithGist(true);
       }
@@ -1914,7 +1548,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       try {
         let cloudReports = [];
 
-        // PASO 1: Descargar el array actual del Gist
         if (config.gistId) {
           const getResponse = await fetch(`https://api.github.com/gists/${config.gistId}?t=${Date.now()}`, {
             method: 'GET',
@@ -1941,7 +1574,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
           }
         }
 
-        // PASO 2: Fusión inteligente preservando el estado `deleted: true`
         const mergedMap = new Map();
 
         cloudReports.forEach(item => {
@@ -1971,7 +1603,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
           return (b.createdAt || '').localeCompare(a.createdAt || '');
         });
 
-        // PASO 3: Subir la lista unificada al Gist
         const payloadFiles = {
           "reportes_campo.json": {
             content: JSON.stringify(unifiedReports, null, 2)
@@ -2015,7 +1646,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
         const savedData = await saveResponse.json();
         if (!config.gistId && savedData.id) {
           config.gistId = savedData.id;
-          localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+          safeStorage.setItem(CONFIG_KEY, JSON.stringify(config));
           document.getElementById('config-gist-id').value = savedData.id;
         }
 
@@ -2040,20 +1671,20 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       const headers = ["Fecha", "Campo", "Lote", "Superficie", "Cultivo", "Estado", "Plagas", "Malezas", "Aplicar", "Observaciones", "Sincronizado"];
       const rows = activeReports.map(r => [
         r.fecha,
-        `"${(r.campo || '').replace(/"/g, '""')}"`,
-        `"${(r.lote || '').replace(/"/g, '""')}"`,
+        `\"${(r.campo || '').replace(/"/g, '""')}\"`,
+        `\"${(r.lote || '').replace(/"/g, '""')}\"`,
         r.sup || '',
-        `"${(r.cultivo || '').replace(/"/g, '""')}"`,
-        `"${(r.estado || '').replace(/"/g, '""')}"`,
-        `"${(r.plagas || '').replace(/"/g, '""')}"`,
-        `"${(r.malezas || '').replace(/"/g, '""')}"`,
+        `\"${(r.cultivo || '').replace(/"/g, '""')}\"`,
+        `\"${(r.estado || '').replace(/"/g, '""')}\"`,
+        `\"${(r.plagas || '').replace(/"/g, '""')}\"`,
+        `\"${(r.malezas || '').replace(/"/g, '""')}\"`,
         r.aplicar ? 'SI' : 'NO',
-        `"${(r.observaciones || '').replace(/"/g, '""')}"`,
+        `\"${(r.observaciones || '').replace(/"/g, '""')}\"`,
         r.pendingSync ? 'NO' : 'SI'
       ]);
 
       const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-      downloadFile(csvContent, `Reportes_Campo_${getTodayLocalISO()}.csv`, 'text/csv;charset=utf-8;');
+      downloadFile(csvContent, `Reportes_Campo_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
     }
 
     function downloadFile(content, fileName, mimeType) {
@@ -2105,12 +1736,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
 
     function toggleConfigModal(show) {
       const modal = document.getElementById('modal-config');
-      if (show) {
-        modal.classList.remove('hidden');
-      } else {
-        document.getElementById('config-ai-notice').classList.add('hidden');
-        modal.classList.add('hidden');
-      }
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
     }
 
     function showToast(msg, type = "info") {
@@ -2138,7 +1765,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con estas 11 claves exactas.`;
       icon.className = `fa-solid ${iconClass}`;
       toast.classList.remove('hidden');
 
-      setTimeout(() => { hideToast(); }, 4500);
+      setTimeout(() => { hideToast(); }, 4000);
     }
 
     function hideToast() {
